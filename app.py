@@ -108,6 +108,24 @@ st.markdown("""
         font-size: 0.75rem;
         font-weight: bold;
     }
+            
+    .toxicity-badge1 {
+    display: inline-block;
+    background: #ff6b6b;
+    color: white;
+    padding: 6px 12px;         /* increased padding */
+    border-radius: 14px;       /* slightly rounder */
+    margin: 3px;
+    font-size: 1rem;           /* bigger text */
+    font-weight: 600;          /* bolder */
+    letter-spacing: 0.3px;     /* cleaner text spacing */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);  /* subtle shadow */
+    transition: transform 0.2s ease;
+}
+.toxicity-badge1:hover {
+    transform: scale(1.05);
+}
+
 
 </style>
 """, unsafe_allow_html=True)
@@ -254,6 +272,17 @@ def perform_analysis(app, text):
 def display_cnn_results(predictions, text):
     """Display CNN prediction results avec visualisations parallèles"""
     st.markdown('<div class="model-section cnn-section">', unsafe_allow_html=True)
+    # --- Detected tags line ---
+    detected_classes = [
+        label.replace('_', ' ').title()
+        for label, score in predictions.items()
+        if label != 'overall_toxic' and score > 0.5
+    ]
+    if detected_classes:
+        st.markdown(
+            " ".join([f"<span class='toxicity-badge1'>{cls}</span>" for cls in detected_classes]),
+            unsafe_allow_html=True
+        )
     st.markdown("### <span class='pastel-purple-highlight'>CNN Analysis</span>", unsafe_allow_html=True)
     
     # Overall toxicity
@@ -283,10 +312,7 @@ def display_cnn_results(predictions, text):
             st.metric("Classification", "🚨 TOXIC")
             if detected_classes:
                 st.markdown(f"""
-                <div class="detected-classes">
-                    <strong>Detected:</strong><br>
-                    {', '.join([f'<span class="toxicity-badge">{cls}</span>' for cls in detected_classes])}
-                </div>
+                
                 """, unsafe_allow_html=True)
         else:
             st.metric("Classification", "✅ CLEAN")
@@ -357,6 +383,18 @@ def display_cnn_results(predictions, text):
 def display_bert_results(predictions, text):
     """Display BERT prediction results avec visualisations parallèles"""
     st.markdown('<div class="model-section bert-section">', unsafe_allow_html=True)
+
+     # --- Detected tags line ---
+    detected_classes = [
+        label.replace('_', ' ').title()
+        for label, score in predictions.items()
+        if label != 'overall_toxic' and score > 0.5
+    ]
+    if detected_classes:
+        st.markdown(
+            " ".join([f"<span class='toxicity-badge1'>{cls}</span>" for cls in detected_classes]),
+            unsafe_allow_html=True
+        )
     st.markdown("### <span class='pastel-purple-highlight'>BERT Analysis</span>", unsafe_allow_html=True)
     
     # Overall toxicity
@@ -386,10 +424,7 @@ def display_bert_results(predictions, text):
             st.metric("Classification", "🚨 TOXIC")
             if detected_classes:
                 st.markdown(f"""
-                <div class="detected-classes">
-                    <strong>Detected:</strong><br>
-                    {', '.join([f'<span class="toxicity-badge">{cls}</span>' for cls in detected_classes])}
-                </div>
+               
                 """, unsafe_allow_html=True)
         else:
             st.metric("Classification", "✅ CLEAN")
